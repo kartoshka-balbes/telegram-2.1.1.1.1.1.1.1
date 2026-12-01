@@ -5,15 +5,16 @@ on:
     branches: [main, master]
   workflow_dispatch:
 
-defaults:
-  run:
-    working-directory: app
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Unzip project
+        run: |
+          for f in *.zip; do unzip -oq "$f"; done
+          ls app
 
       - uses: actions/setup-node@v4
         with:
@@ -25,12 +26,15 @@ jobs:
           java-version: 17
 
       - name: Install dependencies
+        working-directory: app
         run: npm install
 
       - name: Build web app
+        working-directory: app
         run: npx vite build --base=./
 
       - name: Add Capacitor and Android
+        working-directory: app
         run: |
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "Telegram 2" com.example.telegram2 --web-dir=dist
